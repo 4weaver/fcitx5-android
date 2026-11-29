@@ -1,0 +1,90 @@
+name: Sticker Build & Release
+
+on:
+  push:
+    branches:
+      - feat/local-stickers
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      create_release:
+        description: "Publish a GitHub Release with signed arm64-v8a APKs (app + rime)"
+        type: boolean
+        default: false
+      release_tag:
+        description: "Tag name when create_release is true (e.g. v0.1.3-sticker.1)"
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build_and_test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Fetch source code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Setup Android environment
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android CMake
+        run: |
+          sdkmanager --install "cmake;3.31.6"
+
+      - name: Install system dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y extra-cmake-modules gettext
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Run sticker unit tests and build signed arm64-v8a APKs
+        env:
+          BUILD_ABI: arm64-v8a
+          SIGN_KEY_BASE64: ${{ secrets.SIGN_KEY_BASE64 }}
+          SIGN_KEY_PWD: ${{ secrets.SIGN_KEY_PWD }}
+          SIGN_KEY_ALIAS: ${{ secrets.SIGN_KEY_ALIAS }}
+        run: |
+          ./gradlew :app:testDebugUnitTest --tests "org.fcitx.fcitx5.android.input.sticker.*"
+          if [[ "${{ github.ref_type }}" == "tag" || "${{ inputs.create_release }}" == "true" ]]; then
+            ./gradlew :app:assembleRelease :plugin:rime:assembleRelease
+          else
+            ./gradlew :app:assembleRelease
+          fi
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: app-arm64-release-signed
+          path: |
+            app/build/outputs/apk/release/*arm64-v8a*.apk
+            plugin/rime/build/outputs/apk/release/*arm64-v8a*.apk
+
+      - name: Publish GitHub Release
+        if: github.ref_type == 'tag' || inputs.create_release == true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ github.ref_type == 'tag' && github.ref_name || inputs.release_tag }}"
+          if [[ -z "$TAG" ]]; then
+            TAG="v0.1.3-sticker-$(git rev-parse --short HEAD)"
+          fi
+          APP_APK=$(ls app/build/outputs/apk/release/*arm64-v8a*.apk | head -n 1)
+          RIME_APK=$(ls plugin/rime/build/outputs/apk/release/*arm64-v8a*.apk | head -n 1)
+          gh release create "$TAG" "$APP_APK" "$RIME_APK" \
+            --title "$TAG" \
+            --notes "Signed arm64-v8a release build (fcitx5-android + rime plugin) with local WebP sticker suggestions, pack browser, and custom Termux layout." \
+            --latest
