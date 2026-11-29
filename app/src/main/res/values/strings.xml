@@ -321,4 +321,17 @@
     <string name="keyboard_height_percent_base">Keyboard height percent base</string>
     <string name="display_metrics">Display metrics (Resources.getDisplayMetrics)</string>
     <string name="real_size">Real size (Display.getRealSize)</string>
+    <string name="stickers">Stickers</string>
+    <string name="sticker_suggestions_enable">Enable sticker suggestions</string>
+    <string name="sticker_suggestions_enable_summary">Show matching local WebP stickers when typing in supported apps</string>
+    <string name="sticker_folder">Sticker root folder</string>
+    <string name="sticker_folder_not_set">Not selected (tap to choose folder containing index.json)</string>
+    <string name="sticker_reload_index">Reload index.json</string>
+    <string name="sticker_reloading">Loading sticker index…</string>
+    <string name="sticker_clear_folder">Clear selected folder</string>
+    <string name="sticker_index_status">Index status</string>
+    <string name="sticker_status_loaded">Loaded %1$d stickers across %2$d packs</string>
+    <string name="sticker_status_error">Error: %1$s</string>
+    <string name="sticker_picker_empty">No stickers loaded. Pick your sticker folder in Fcitx5 Settings → Stickers.</string>
+    <string name="sticker_app_unsupported">This app does not accept WebP stickers</string>
 </resources>

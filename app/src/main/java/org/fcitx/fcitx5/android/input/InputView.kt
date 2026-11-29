@@ -40,6 +40,7 @@ import org.fcitx.fcitx5.android.input.picker.emoticonPicker
 import org.fcitx.fcitx5.android.input.picker.symbolPicker
 import org.fcitx.fcitx5.android.input.popup.PopupComponent
 import org.fcitx.fcitx5.android.input.preedit.PreeditComponent
+import org.fcitx.fcitx5.android.input.sticker.StickerSuggestionComponent
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.utils.unset
 import org.fcitx.fcitx5.android.utils.windowManager
@@ -105,6 +106,7 @@ class InputView(
     private val commonKeyActionListener = CommonKeyActionListener()
     private val windowManager = InputWindowManager()
     private val kawaiiBar = KawaiiBarComponent()
+    private val stickerSuggestion = StickerSuggestionComponent()
     private val horizontalCandidate = HorizontalCandidateComponent()
     private val keyboardWindow = KeyboardWindow()
     private val symbolPicker = symbolPicker()
@@ -126,6 +128,7 @@ class InputView(
         scope += commonKeyActionListener
         scope += windowManager
         scope += kawaiiBar
+        scope += stickerSuggestion
         scope += horizontalCandidate
         broadcaster.onScopeSetupFinished(scope)
     }
@@ -233,8 +236,12 @@ class InputView(
                 centerVertically()
                 centerHorizontally()
             })
-            add(kawaiiBar.view, lParams(matchParent, dp(KawaiiBarComponent.HEIGHT)) {
+            add(stickerSuggestion.view, lParams(matchParent, dp(StickerSuggestionComponent.HEIGHT_DP)) {
                 topOfParent()
+                centerHorizontally()
+            })
+            add(kawaiiBar.view, lParams(matchParent, dp(KawaiiBarComponent.HEIGHT)) {
+                below(stickerSuggestion.view)
                 centerHorizontally()
             })
             add(leftPaddingSpace, lParams {
@@ -315,6 +322,7 @@ class InputView(
             }
         }
         preedit.ui.root.setPadding(sidePadding, 0, sidePadding, 0)
+        stickerSuggestion.view.setPadding(sidePadding, 0, sidePadding, 0)
         kawaiiBar.view.setPadding(sidePadding, 0, sidePadding, 0)
     }
 
