@@ -44,7 +44,8 @@ import kotlin.math.roundToInt
 abstract class BaseKeyboard(
     context: Context,
     protected val theme: Theme,
-    private val keyLayout: List<List<KeyDef>>
+    private val keyLayout: List<List<KeyDef>>,
+    private val rowWeights: List<Float>? = null
 ) : ConstraintLayout(context) {
 
     var keyActionListener: KeyActionListener? = null
@@ -132,6 +133,7 @@ abstract class BaseKeyboard(
                 if (index == keyRows.size - 1) bottomOfParent()
                 else above(keyRows[index + 1])
                 centerHorizontally()
+                rowWeights?.getOrNull(index)?.let { verticalWeight = it }
             })
         }
         spaceSwipeMoveCursor.registerOnChangeListener(spaceSwipeChangeListener)
@@ -237,6 +239,44 @@ abstract class BaseKeyboard(
                             } || oldOnGestureListener.onGesture(view, event)
                         }
                     }
+                    is KeyDef.Behavior.SwipeUp -> {
+                        swipeEnabled = true
+                        swipeThresholdX = disabledSwipeThreshold
+                        swipeThresholdY = inputSwipeThreshold
+                        val oldOnGestureListener = onGestureListener ?: OnGestureListener.Empty
+                        onGestureListener = OnGestureListener { view, event ->
+                            when (event.type) {
+                                GestureType.Up -> {
+                                    if (!event.consumed && event.totalY < 0) {
+                                        onAction(it.action)
+                                        true
+                                    } else {
+                                        false
+                                    }
+                                }
+                                else -> false
+                            } || oldOnGestureListener.onGesture(view, event)
+                        }
+                    }
+                    is KeyDef.Behavior.SwipeDown -> {
+                        swipeEnabled = true
+                        swipeThresholdX = disabledSwipeThreshold
+                        swipeThresholdY = inputSwipeThreshold
+                        val oldOnGestureListener = onGestureListener ?: OnGestureListener.Empty
+                        onGestureListener = OnGestureListener { view, event ->
+                            when (event.type) {
+                                GestureType.Up -> {
+                                    if (!event.consumed && event.totalY > 0) {
+                                        onAction(it.action)
+                                        true
+                                    } else {
+                                        false
+                                    }
+                                }
+                                else -> false
+                            } || oldOnGestureListener.onGesture(view, event)
+                        }
+                    }
                     is KeyDef.Behavior.DoubleTap -> {
                         doubleTapEnabled = true
                         onDoubleTapListener = { _ ->
@@ -249,25 +289,58 @@ abstract class BaseKeyboard(
                 when (it) {
                     // TODO: gesture processing middleware
                     is KeyDef.Popup.Menu -> {
-                        setOnLongClickListener { view ->
-                            view as KeyView
-                            onPopupAction(PopupAction.ShowMenuAction(view.id, it, view.bounds))
-                            // do not consume this LongClick gesture
-                            false
-                        }
-                        val oldOnGestureListener = onGestureListener ?: OnGestureListener.Empty
-                        swipeEnabled = true
-                        onGestureListener = OnGestureListener { view, event ->
-                            view as KeyView
-                            when (event.type) {
-                                GestureType.Move -> {
-                                    onPopupChangeFocus(view.id, event.x, event.y)
-                                }
-                                GestureType.Up -> {
-                                    onPopupTrigger(view.id)
-                                }
-                                else -> false
-                            } || oldOnGestureListener.onGesture(view, event)
+                        if (it.triggerOnSwipeUp) {
+                            var menuShown = false
+                            val oldOnGestureListener = onGestureListener ?: OnGestureListener.Empty
+                            swipeEnabled = true
+                            swipeThresholdX = disabledSwipeThreshold
+                            swipeThresholdY = inputSwipeThreshold
+                            onGestureListener = OnGestureListener { view, event ->
+                                view as KeyView
+                                when (event.type) {
+                                    GestureType.Down -> {
+                                        menuShown = false
+                                        false
+                                    }
+                                    GestureType.Move -> {
+                                        if (!menuShown && event.totalY < 0) {
+                                            menuShown = true
+                                            onPopupAction(PopupAction.ShowMenuAction(view.id, it, view.bounds))
+                                        }
+                                        if (menuShown) onPopupChangeFocus(view.id, event.x, event.y) else false
+                                    }
+                                    GestureType.Up -> {
+                                        if (menuShown) {
+                                            menuShown = false
+                                            onPopupTrigger(view.id)
+                                            true
+                                        } else {
+                                            false
+                                        }
+                                    }
+                                } || oldOnGestureListener.onGesture(view, event)
+                            }
+                        } else {
+                            setOnLongClickListener { view ->
+                                view as KeyView
+                                onPopupAction(PopupAction.ShowMenuAction(view.id, it, view.bounds))
+                                // do not consume this LongClick gesture
+                                false
+                            }
+                            val oldOnGestureListener = onGestureListener ?: OnGestureListener.Empty
+                            swipeEnabled = true
+                            onGestureListener = OnGestureListener { view, event ->
+                                view as KeyView
+                                when (event.type) {
+                                    GestureType.Move -> {
+                                        onPopupChangeFocus(view.id, event.x, event.y)
+                                    }
+                                    GestureType.Up -> {
+                                        onPopupTrigger(view.id)
+                                    }
+                                    else -> false
+                                } || oldOnGestureListener.onGesture(view, event)
+                            }
                         }
                     }
                     is KeyDef.Popup.Keyboard -> {

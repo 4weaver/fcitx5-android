@@ -10,13 +10,14 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.popup.PopupAction
+import org.fcitx.fcitx5.android.input.sticker.TermuxKeyboardLayout
 import splitties.views.imageResource
 
 @SuppressLint("ViewConstructor")
 class NumberKeyboard(
     context: Context,
     theme: Theme,
-) : BaseKeyboard(context, theme, Layout) {
+) : BaseKeyboard(context, theme, listOf(TermuxKeyboardLayout.UtilityRow) + Layout, TermuxKeyboardLayout.RowWeights) {
 
     companion object {
         const val Name = "Number"

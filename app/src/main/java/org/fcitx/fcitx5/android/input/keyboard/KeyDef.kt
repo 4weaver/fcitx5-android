@@ -59,6 +59,7 @@ open class KeyDef(
             border: Border = Border.Default,
             margin: Boolean = true,
             viewId: Int = -1,
+            val topAltText: String = "",
         ) : Text(displayText, textSize, textStyle, percentWidth, variant, border, margin, viewId)
 
         class Image(
@@ -107,6 +108,14 @@ open class KeyDef(
             val action: KeyAction
         ) : Behavior()
 
+        class SwipeUp(
+            val action: KeyAction
+        ) : Behavior()
+
+        class SwipeDown(
+            val action: KeyAction
+        ) : Behavior()
+
         class DoubleTap(
             val action: KeyAction
         ) : Behavior()
@@ -124,7 +133,10 @@ open class KeyDef(
             class Explicit(val items: Array<String>) : Keyboard()
         }
 
-        class Menu(val items: Array<Item>) : Popup() {
+        class Menu(
+            val items: Array<Item>,
+            val triggerOnSwipeUp: Boolean = false
+        ) : Popup() {
             class Item(val label: String, @DrawableRes val icon: Int, val action: KeyAction)
         }
     }

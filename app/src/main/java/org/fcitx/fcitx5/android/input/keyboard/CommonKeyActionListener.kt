@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.input.dialog.InputMethodPickerDialog
 import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener.BackspaceSwipeState.Reset
 import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener.BackspaceSwipeState.Selection
 import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener.BackspaceSwipeState.Stopped
+import org.fcitx.fcitx5.android.input.keyboard.KeyAction.AndroidKeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.CommitAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.DeleteSelectionAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.FcitxKeyAction
@@ -30,9 +31,11 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction.PickerSwitchAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.QuickPhraseAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.ShowInputMethodPickerAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.SpaceLongPressAction
+import org.fcitx.fcitx5.android.input.keyboard.KeyAction.StickerPickerAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.SymAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction.UnicodeAction
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
+import org.fcitx.fcitx5.android.input.sticker.StickerPickerWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.utils.switchToNextIME
 import org.mechdancer.dependency.Dependent
@@ -95,6 +98,18 @@ class CommonKeyActionListener :
                 }
                 is SymAction -> service.postFcitxJob {
                     sendKey(action.sym, action.states)
+                }
+                is AndroidKeyAction -> {
+                    if (action.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE && !preeditState.isEmpty) {
+                        service.postFcitxJob { reset() }
+                    } else {
+                        service.sendCombinationKeyEvents(
+                            action.keyCode,
+                            alt = action.alt,
+                            ctrl = action.ctrl,
+                            shift = action.shift
+                        )
+                    }
                 }
                 is CommitAction -> service.postFcitxJob {
                     commitAndReset()
@@ -168,6 +183,11 @@ class CommonKeyActionListener :
                         ?: PickerWindow.Key.Emoji
                     ContextCompat.getMainExecutor(service).execute {
                         windowManager.attachWindow(key)
+                    }
+                }
+                is StickerPickerAction -> {
+                    ContextCompat.getMainExecutor(service).execute {
+                        windowManager.attachWindow(StickerPickerWindow())
                     }
                 }
                 is SpaceLongPressAction -> {

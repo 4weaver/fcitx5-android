@@ -297,9 +297,34 @@ class AltTextKeyView(ctx: Context, theme: Theme, def: KeyDef.Appearance.AltText)
         )
     }
 
+    val topAltText = if (def.topAltText.isNotEmpty()) {
+        view(::AutoScaleTextView) {
+            isClickable = false
+            isFocusable = false
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, 10f)
+            setTypeface(typeface, Typeface.BOLD)
+            text = def.topAltText
+            textDirection = View.TEXT_DIRECTION_FIRST_STRONG_LTR
+            setTextColor(
+                when (def.variant) {
+                    Variant.Normal, Variant.AltForeground, Variant.Alternative -> theme.altKeyTextColor
+                    Variant.Accent -> theme.accentKeyTextColor
+                }
+            )
+        }
+    } else null
+
     init {
         appearanceView.apply {
             add(altText, lParams(wrapContent, wrapContent))
+            topAltText?.let {
+                add(it, lParams(wrapContent, wrapContent) {
+                    topToTop = parentId
+                    topMargin = vMargin
+                    leftToLeft = parentId
+                    leftMargin = hMargin + dp(4)
+                })
+            }
         }
         applyLayout(resources.configuration.orientation)
     }

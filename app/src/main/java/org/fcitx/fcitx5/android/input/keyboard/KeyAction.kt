@@ -19,6 +19,13 @@ sealed class KeyAction {
 
     data class SymAction(val sym: KeySym, val states: KeyStates = KeyStates.Virtual) : KeyAction()
 
+    data class AndroidKeyAction(
+        val keyCode: Int,
+        val ctrl: Boolean = false,
+        val alt: Boolean = false,
+        val shift: Boolean = false
+    ) : KeyAction()
+
     data class CommitAction(val text: String) : KeyAction()
 
     data class CapsAction(val lock: Boolean) : KeyAction()
@@ -38,6 +45,8 @@ sealed class KeyAction {
     data class DeleteSelectionAction(val totalCnt: Int = 0) : KeyAction()
 
     data class PickerSwitchAction(val key: PickerWindow.Key? = null) : KeyAction()
+
+    data object StickerPickerAction : KeyAction()
 
     data object SpaceLongPressAction : KeyAction()
 }
