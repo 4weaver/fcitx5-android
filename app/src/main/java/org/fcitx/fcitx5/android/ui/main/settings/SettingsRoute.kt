@@ -18,6 +18,7 @@ import kotlinx.serialization.json.Json
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.RawConfig
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhrase
+import org.fcitx.fcitx5.android.input.sticker.StickerSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.AboutFragment
 import org.fcitx.fcitx5.android.ui.main.DeveloperFragment
 import org.fcitx.fcitx5.android.ui.main.LicensesFragment
@@ -79,6 +80,9 @@ sealed class SettingsRoute : Parcelable {
 
     @Serializable
     data object Symbol : SettingsRoute()
+
+    @Serializable
+    data object Sticker : SettingsRoute()
 
     @Serializable
     data object Plugin : SettingsRoute()
@@ -218,6 +222,9 @@ sealed class SettingsRoute : Parcelable {
             }
             fragment<SymbolSettingsFragment, Symbol> {
                 label = ctx.getString(R.string.emoji_and_symbols)
+            }
+            fragment<StickerSettingsFragment, Sticker> {
+                label = ctx.getString(R.string.stickers)
             }
             fragment<PluginFragment, Plugin> {
                 label = ctx.getString(R.string.plugins)

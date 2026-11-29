@@ -321,4 +321,15 @@
     <string name="keyboard_height_percent_base">键盘高度百分比</string>
     <string name="display_metrics">显示指标 (Resources.getDisplayMetrics)</string>
     <string name="real_size">真实尺寸 (Display.getRealSize)</string>
+    <string name="stickers">表情包</string>
+    <string name="sticker_suggestions_enable">启用表情包联想</string>
+    <string name="sticker_suggestions_enable_summary">在支持图片输入的应用中根据输入内容联想本地 WebP 表情包</string>
+    <string name="sticker_folder">表情包根目录</string>
+    <string name="sticker_folder_not_set">未选择（点击选择包含 index.json 的文件夹）</string>
+    <string name="sticker_reload_index">重新加载 index.json</string>
+    <string name="sticker_reloading">正在加载表情包索引…</string>
+    <string name="sticker_clear_folder">清除已选目录</string>
+    <string name="sticker_index_status">索引状态</string>
+    <string name="sticker_status_loaded">已加载 %1$d 个表情包（共 %2$d 套）</string>
+    <string name="sticker_status_error">加载失败：%1$s</string>
 </resources>

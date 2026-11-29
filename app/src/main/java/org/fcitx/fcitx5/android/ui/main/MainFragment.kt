@@ -110,6 +110,11 @@ class MainFragment : PaddingPreferenceFragment() {
                     SettingsRoute.Symbol
                 )
                 addDestinationPreference(
+                    R.string.stickers,
+                    R.drawable.ic_baseline_emoji_symbols_24,
+                    SettingsRoute.Sticker
+                )
+                addDestinationPreference(
                     R.string.plugins,
                     R.drawable.ic_baseline_android_24,
                     SettingsRoute.Plugin
